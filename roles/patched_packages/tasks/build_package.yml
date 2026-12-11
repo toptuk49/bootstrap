@@ -1,11 +1,11 @@
 ---
 - name: "Check available {{ pkg.name }} version in Arch repos"
-  ansible.builtin.command: "pacman -Si {{ pkg.repo }}/{{ pkg.name }}"
+  ansible.builtin.command: "expac -S '%v' {{ pkg.repo }}/{{ pkg.name }}"
   register: repo_pkg
   changed_when: false
 
 - name: "Check installed {{ pkg.name }} version"
-  ansible.builtin.command: "pacman -Q {{ pkg.name }}"
+  ansible.builtin.command: "expac -Q '%v' {{ pkg.name }}"
   register: local_pkg
   failed_when: false
   changed_when: false
@@ -20,8 +20,7 @@
   when: >
     local_pkg.rc != 0 or
     pkg_patched.rc != 0 or
-    (repo_pkg.stdout | regex_search('Version\s+:\s+(\S+)', '\1') | first) !=
-    (local_pkg.stdout.split(' ')[1])
+    (repo_pkg.stdout | trim) != (local_pkg.stdout | trim)
   block:
     - name: Create temporary build directory
       ansible.builtin.tempfile:
