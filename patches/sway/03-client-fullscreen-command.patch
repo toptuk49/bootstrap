@@ -1,0 +1,56 @@
+diff --git a/include/sway/commands.h b/include/sway/commands.h
+index 889e105da..fc6954131 100644
+--- a/include/sway/commands.h
++++ b/include/sway/commands.h
+@@ -143,6 +143,7 @@ sway_cmd cmd_font;
+ sway_cmd cmd_for_window;
+ sway_cmd cmd_force_display_urgency_hint;
+ sway_cmd cmd_force_focus_wrapping;
++sway_cmd cmd_client_fullscreen;
+ sway_cmd cmd_fullscreen;
+ sway_cmd cmd_gaps;
+ sway_cmd cmd_hide_edge_borders;
+diff --git a/sway/commands.c b/sway/commands.c
+index 39fbe48aa..2331694ca 100644
+--- a/sway/commands.c
++++ b/sway/commands.c
+@@ -55,6 +55,7 @@ static const struct cmd_handler handlers[] = {
+ 	{ "client.placeholder", cmd_client_noop },
+ 	{ "client.unfocused", cmd_client_unfocused },
+ 	{ "client.urgent", cmd_client_urgent },
++	{ "client_fullscreen", cmd_client_fullscreen },
+ 	{ "default_border", cmd_default_border },
+ 	{ "default_floating_border", cmd_default_floating_border },
+ 	{ "default_stacking_titlebar", cmd_default_stacking_titlebar },
+@@ -116,6 +117,7 @@ static const struct cmd_handler config_handlers[] = {
+ static const struct cmd_handler command_handlers[] = {
+ 	{ "allow_tearing", cmd_allow_tearing },
+ 	{ "border", cmd_border },
++	{ "client_fullscreen", cmd_client_fullscreen },
+ 	{ "create_output", cmd_create_output },
+ 	{ "exit", cmd_exit },
+ 	{ "floating", cmd_floating },
+diff --git a/sway/commands/fullscreen.c b/sway/commands/fullscreen.c
+index 21c1e9a09..7b279a418 100644
+--- a/sway/commands/fullscreen.c
++++ b/sway/commands/fullscreen.c
+@@ -56,3 +56,19 @@ struct cmd_results *cmd_fullscreen(int argc, char **argv) {
+ 
+ 	return cmd_results_new(CMD_SUCCESS, NULL);
+ }
++
++// client_fullscreen <enable|disable>
++struct cmd_results *cmd_client_fullscreen(int argc, char **argv) {
++	struct cmd_results *error = NULL;
++	if ((error = checkarg(argc, "client_fullscreen", EXPECTED_EQUAL_TO, 1))) {
++		return error;
++	}
++	struct sway_container *container = config->handler_context.container;
++	if (!container) {
++		return cmd_results_new(CMD_SUCCESS, NULL);
++	}
++	bool enable = parse_boolean(argv[0], false);
++	client_set_fullscreen(container, enable);
++	arrange_root();
++	return cmd_results_new(CMD_SUCCESS, NULL);
++}
