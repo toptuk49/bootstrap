@@ -1,2 +1,5 @@
 ---
-patched_packages_list: []
+patched_packages_list:
+  - name: sway
+    repo: extra
+    check_cmd: "grep -q 'client_fullscreen' /usr/bin/sway"
