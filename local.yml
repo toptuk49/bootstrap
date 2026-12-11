@@ -1,8 +1,8 @@
 ---
 - name: Bootstrap Arch Linux Workstation
-  hosts: local
+  hosts: desktop-gtx-1060
   roles:
-    - role: base
+    - role: arch_base
       tags: [base]
-    - role: patched_packages
+    - role: arch_patched_packages
       tags: [patches, sway]
