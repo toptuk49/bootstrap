@@ -1,0 +1,7 @@
+---
+hardware_official_packages:
+  - intel-ucode
+
+hardware_aur_packages:
+  - nvidia-580xx-dkms
+  - lib32-nvidia-580xx-utils

@@ -1,0 +1,64 @@
+#SPDX-License-Identifier: MIT-0
+---
+ignored_packages:
+  - sway
+
+official_packages:
+  # Core, Network & Security
+  - base-devel
+  - dnscrypt-proxy
+  - linux-headers
+  - networkmanager
+  - openssh
+
+  # CLI & Dev Tools
+  - jq
+  - podman
+  - podman-compose
+
+  # Sway & Wayland Environment
+  - kitty
+  - rofi
+  - swaybg
+  - swayidle
+  - swaylock
+  - swayosd
+  - thunar
+  - wl-clipboard
+  - wlr-randr
+  - xdg-desktop-portal-wlr
+
+  # Audio, Video & Fonts
+  - ffmpeg
+  - gst-libav
+  - gst-plugins-bad
+  - gst-plugins-good
+  - gst-plugins-ugly
+  - libdvdcss
+  - noto-fonts-emoji
+  - pavucontrol
+  - pipewire-alsa
+  - pipewire-jack
+  - pipewire-pulse
+  - ttf-firacode-nerd
+  - v4l2loopback-dkms
+  - vlc
+  - vlc-plugin-ffmpeg
+  - wireplumber
+
+  # Desktop Apps & Gaming
+  - chromium
+  - gamescope
+  - lib32-mangohud
+  - libreoffice-still
+  - mangohud
+  - obs-studio
+  - obsidian
+  - steam
+
+aur_packages:
+  - happ
+
+# Redefined in host_vars/<hostname>.yml for certain hardware
+hardware_official_packages: []
+hardware_aur_packages: []

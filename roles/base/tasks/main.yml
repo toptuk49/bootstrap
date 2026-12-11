@@ -1,0 +1,20 @@
+#SPDX-License-Identifier: MIT-0
+---
+- name: Configure IgnorePkg in /etc/pacman.conf
+  become: true
+  ansible.builtin.lineinfile:
+    path: /etc/pacman.conf
+    regexp: '^#?IgnorePkg\s*='
+    line: "IgnorePkg = {{ ignored_packages | join(' ') }}"
+
+- name: Install official repository packages
+  become: true
+  community.general.pacman:
+    name: "{{ official_packages + hardware_official_packages }}"
+    state: present
+
+- name: Install AUR packages
+  kewlfft.aur.aur:
+    name: "{{ aur_packages + hardware_aur_packages }}"
+    use: yay
+    state: present
