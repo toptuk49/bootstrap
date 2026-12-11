@@ -13,6 +13,14 @@
     name: "{{ official_packages + hardware_official_packages }}"
     state: present
 
+- name: Allow passwordless pacman for AUR builds
+  become: true
+  ansible.builtin.copy:
+    content: "{{ ansible_user_id }} ALL=(ALL) NOPASSWD: /usr/bin/pacman\n"
+    dest: /etc/sudoers.d/11-aur-pacman
+    mode: "0440"
+    validate: "visudo -cf %s"
+
 - name: Install AUR packages
   kewlfft.aur.aur:
     name: "{{ aur_packages + hardware_aur_packages }}"
