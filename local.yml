@@ -1,0 +1,8 @@
+---
+- name: Bootstrap Arch Linux Workstation
+  hosts: local
+  roles:
+    - role: base
+      tags: [base]
+    - role: patched_packages
+      tags: [patches, sway]
