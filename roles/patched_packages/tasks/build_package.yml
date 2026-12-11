@@ -1,0 +1,79 @@
+---
+- name: "Check available {{ pkg.name }} version in Arch repos"
+  ansible.builtin.command: "pacman -Si {{ pkg.repo }}/{{ pkg.name }}"
+  register: repo_pkg
+  changed_when: false
+
+- name: "Check installed {{ pkg.name }} version"
+  ansible.builtin.command: "pacman -Q {{ pkg.name }}"
+  register: local_pkg
+  failed_when: false
+  changed_when: false
+
+- name: "Check if custom patches are already applied to {{ pkg.name }}"
+  ansible.builtin.command: "{{ pkg.check_cmd }}"
+  register: pkg_patched
+  failed_when: false
+  changed_when: false
+
+- name: "Build and install patched {{ pkg.name }}"
+  when: >
+    local_pkg.rc != 0 or
+    pkg_patched.rc != 0 or
+    (repo_pkg.stdout | regex_search('Version\s+:\s+(\S+)', '\1') | first) !=
+    (local_pkg.stdout.split(' ')[1])
+  block:
+    - name: Create temporary build directory
+      ansible.builtin.tempfile:
+        state: directory
+        prefix: "build-{{ pkg.name }}-"
+      register: build_dir
+
+    - name: "Clone official Arch PKGBUILD for {{ pkg.name }}"
+      ansible.builtin.command:
+        cmd: "pkgctl repo clone --protocol=https {{ pkg.name }}"
+        chdir: "{{ build_dir.path }}"
+
+    - name: "Extract sources for {{ pkg.name }}"
+      ansible.builtin.command:
+        cmd: makepkg -od --skippgpcheck
+        chdir: "{{ build_dir.path }}/{{ pkg.name }}"
+
+    - name: "Find patches for {{ pkg.name }}"
+      ansible.builtin.find:
+        paths: "{{ playbook_dir }}/patches/{{ pkg.name }}"
+        patterns: "*.patch"
+      register: pkg_patches
+
+    - name: "Apply patches to {{ pkg.name }}"
+      ansible.posix.patch:
+        src: "{{ item.path }}"
+        basedir: "{{ build_dir.path }}/{{ pkg.name }}/src/{{ pkg.name }}"
+        strip: 1
+      loop: "{{ pkg_patches.files | sort(attribute='path') }}"
+      loop_control:
+        label: "{{ item.path | basename }}"
+
+    - name: "Build {{ pkg.name }} package"
+      ansible.builtin.command:
+        cmd: makepkg -esf --noconfirm --skippgpcheck
+        chdir: "{{ build_dir.path }}/{{ pkg.name }}"
+
+    - name: "Find built archive for {{ pkg.name }}"
+      ansible.builtin.find:
+        paths: "{{ build_dir.path }}/{{ pkg.name }}"
+        patterns: "{{ pkg.name }}-[0-9]*.pkg.tar.zst"
+      register: built_archive
+
+    - name: "Install patched {{ pkg.name }} via pacman"
+      become: true
+      community.general.pacman:
+        name: "{{ built_archive.files[0].path }}"
+        state: present
+
+  always:
+    - name: Clean up temporary build directory
+      ansible.builtin.file:
+        path: "{{ build_dir.path }}"
+        state: absent
+      when: build_dir.path is defined
